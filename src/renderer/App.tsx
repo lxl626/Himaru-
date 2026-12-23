@@ -10,7 +10,7 @@ import { dataAttr, EmptyState, ErrorState, Icon, IconButton, Spinner, Tip, Toolt
 import { errorText, UiProvider, useNotify, useRemote, UserProvider, useUser, useWindowControlsContainer } from './state'
 import { back, go, handleBack, onRouteLeave, searchPath, searchTerm, submitSearch, useBackHandler, useRoute } from './router'
 import { pageMemory, pageMemoryKey } from './page-memory'
-import { ChannelPage, DetailPage, DownloadsPage, FeaturesPage, HomePage, LibraryPage, LocalPlayPage, mediaTypes, PersonPage, MobileWatchPage, RecoveryPage, SearchPage } from './pages'
+import { ChannelPage, DetailPage, DownloadsPage, FeaturesPage, HomePage, LibraryPage, LocalPlayPage, ChangelogPage, mediaTypes, PersonPage, MobileWatchPage, RecoveryPage, SearchPage } from './pages'
 import { isMobilePlatform, useDeviceLayout, type FormFactor } from './device'
 const Player = lazy(() => import('./Player'))
 
@@ -176,7 +176,7 @@ function isBrowseTab(path: string) {
 }
 
 function isPersonalTab(path: string) {
-  return ['/me', '/me/favorites', '/me/history', '/settings', '/features', '/downloads'].includes(path) || path.startsWith('/downloads/')
+  return ['/me', '/me/favorites', '/me/history', '/settings', '/features', '/downloads', '/changelog'].includes(path) || path.startsWith('/downloads/')
 }
 
 function Topbar({ path, query, routeKey, scrolled, hidden, formFactor, onSearchOpenChange }: { path: string; query: string; routeKey: string; scrolled: boolean; hidden: boolean; formFactor: FormFactor; onSearchOpenChange(open: boolean): void }) {
@@ -480,6 +480,7 @@ function AppContent() {
   else if (route.path === '/me' || route.path === '/me/favorites' || route.path === '/me/history') page = <LibraryPage historyTab={route.path === '/me/history'} />
   else if (route.path === '/features' || route.path === '/settings') page = <FeaturesPage />
   else if (route.path === '/downloads') page = <DownloadsPage />
+  else if (route.path === '/changelog') page = <ChangelogPage />
   else if (route.path.startsWith('/downloads/play/')) page = <LocalPlayPage key={route.path} id={route.path.slice(16)} />
   else page = <main className="page"><EmptyState text={extra.pageNotFound}><a className="btn" href="#/">{t.nav.home}</a></EmptyState></main>
   const fullStage = (Boolean(playing) || mobileWatch) && user.ready && !user.error

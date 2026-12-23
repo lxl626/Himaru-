@@ -37,6 +37,8 @@ export const extra = {
   featuresIntro: 'Himaru 的全部能力都在这里，按类别整理',
   navFeatures: '功能',
   settingsDesc: '播放、数据与关于',
+  changelogTitle: '更新日志',
+  changelogIntro: '每次更新的内容，按版本整理',
   downloadsTitle: '离线下载',
   downloadsIntro: '下载后的视频可离线观看',
   downloadsEmpty: '还没有下载内容。播放时点下载按钮即可缓存到本机。',

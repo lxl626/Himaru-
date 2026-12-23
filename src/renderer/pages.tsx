@@ -1028,6 +1028,7 @@ const FEATURE_GROUPS = [
     title: '我的空间', desc: '你的观影档案', items: [
       { icon: 'bookmark' as const, label: '收藏', text: '收藏想看的作品，随时回访', href: '#/me/favorites' },
       { icon: 'history' as const, label: '观看历史', text: '按日期分组，进度自动续播', href: '#/me/history' },
+      { icon: 'clock' as const, label: '更新日志', text: '每次更新的内容与时间', href: '#/changelog' },
     ],
   },
   {
@@ -1036,6 +1037,45 @@ const FEATURE_GROUPS = [
     ],
   },
 ]
+
+const CHANGELOG = [
+  {
+    version: '1.1.0', date: '2026-12-23', title: '便捷与信息', items: [
+      '画质 / 倍速 / 线路选择器更醒目（胶囊按钮 + 底部抽屉选项高亮）',
+      '搜索结果界面优化：更大海报、评分胶囊、行距调整',
+      '新增「更新日志」栏目，记录每次更新的内容',
+    ],
+  },
+  {
+    version: '1.0.0', date: '2026-12-23', title: '正式版', items: [
+      '浅橙×白原创界面：悬浮顶栏、今日主推、三列海报墙、岛屿导航',
+      '功能与设置合并中心：内容发现 / 播放增强 / 我的空间 / 离线 + 播放设置 / 数据 / 关于',
+      '多源弹幕、多线路自动换源、倍速与手势、跳过片头片尾、DLNA 投屏、TVBox 路线',
+      '离线下载（直链线路）与管理页、离线播放',
+      '横屏自动全屏、关于页开源致谢与仓库入口',
+      '发布 GitHub Release：Himaru-v1.0.0.apk',
+    ],
+  },
+]
+
+/** 更新日志页：每次更新的内容。 */
+export function ChangelogPage() {
+  return <main className="page hm-changelog">
+    <header className="hm-features__head"><h1>{extra.changelogTitle}</h1><p>{extra.changelogIntro}</p></header>
+    <ol className="hm-changelog__list">
+      {CHANGELOG.map(entry => <li className="hm-changelog__item" key={entry.version}>
+        <div className="hm-changelog__head">
+          <span className="hm-changelog__ver">v{entry.version}</span>
+          <span className="hm-changelog__title">{entry.title}</span>
+          <span className="hm-changelog__date">{entry.date}</span>
+        </div>
+        <ul className="hm-changelog__entries">
+          {entry.items.map(item => <li key={item}>{item}</li>)}
+        </ul>
+      </li>)}
+    </ol>
+  </main>
+}
 
 /** 离线下载管理页。 */
 export function DownloadsPage() {
