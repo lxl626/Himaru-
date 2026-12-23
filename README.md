@@ -4,7 +4,7 @@
 
 Himaru 是一款面向 Android 的免费影视客户端：浅橙 × 白的原创界面、海内外片源聚合、多源弹幕与多线路自动换源，收藏、观看进度与设置全部保存在本机，无需注册账号。
 
-本仓库同时提供已签名的正式版安装包：[`Himaru-v1.0.0.apk`](./Himaru-v1.0.0.apk)。
+本仓库同时提供已签名的正式版安装包：[下载 Himaru 1.0.0](https://github.com/lxl626/Himaru-/releases/download/v1.0.0/Himaru-v1.0.0.apk)，或前往 [Releases](https://github.com/lxl626/Himaru-/releases) 查看全部版本。
 
 ## 功能
 
@@ -27,7 +27,7 @@ Himaru 是一款面向 Android 的免费影视客户端：浅橙 × 白的原创
 
 ## 安装
 
-1. 下载 [`Himaru-v1.0.0.apk`](./Himaru-v1.0.0.apk)。
+1. 下载 [`Himaru-v1.0.0.apk`](https://github.com/lxl626/Himaru-/releases/download/v1.0.0/Himaru-v1.0.0.apk)（也在仓库根目录）。
 2. 允许「安装未知来源应用」后安装。
 3. 最低支持 Android 7.0（API 24）。
 
