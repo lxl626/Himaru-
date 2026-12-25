@@ -327,9 +327,9 @@ class MobileUpdater(
 
         val DEFAULT_PREFIXES = listOf("https://gh-proxy.com/", "")
 
-        private val APK_NAME_REGEX = Regex("^Panda-Android-(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})\\.apk$")
+        private val APK_NAME_REGEX = Regex("^Himaru-v(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})\\.apk$")
         private val ASSET_URL_REGEX = Regex(
-            "^https://github\\.com/7788dev/PandaTv/releases/download/[A-Za-z0-9][A-Za-z0-9._-]{0,127}/Panda-Android-\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}\\.apk$",
+            "^https://github\\.com/lxl626/Himaru-/releases/download/[A-Za-z0-9][A-Za-z0-9._-]{0,127}/Himaru-v\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}\\.apk$",
         )
         private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
 

@@ -36,14 +36,14 @@ class MobileUpdaterTest {
         val payload = "PK-android-apk-fixture".toByteArray(StandardCharsets.UTF_8)
         val sha = MobileUpdater.sha256Hex(payload)
         val valid = UpdateAsset(
-            name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            name = "Himaru-v1.2.2.apk",
+            url = "https://github.com/lxl626/Himaru-/releases/download/v1.2.2/Himaru-v1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
         assertTrue(MobileUpdater.validateAsset(valid))
         assertFalse(MobileUpdater.validateAsset(valid.copy(name = "Panda-TV-1.2.2.apk")))
-        assertFalse(MobileUpdater.validateAsset(valid.copy(url = "https://evil.example.com/Panda-Android-1.2.2.apk")))
+        assertFalse(MobileUpdater.validateAsset(valid.copy(url = "https://evil.example.com/Himaru-v1.2.2.apk")))
         assertFalse(MobileUpdater.validateAsset(valid.copy(size = 0L)))
         assertFalse(MobileUpdater.validateAsset(valid.copy(sha256 = "not-a-sha256")))
     }
@@ -53,12 +53,12 @@ class MobileUpdaterTest {
         val payload = ByteArray(128 * 1024) { (it % 251).toByte() }
         val sha = MobileUpdater.sha256Hex(payload)
         val asset = UpdateAsset(
-            name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            name = "Himaru-v1.2.2.apk",
+            url = "https://github.com/lxl626/Himaru-/releases/download/v1.2.2/Himaru-v1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
-        val staleApk = File(updatesDir, "Panda-Android-1.2.0.apk").apply { writeText("old") }
+        val staleApk = File(updatesDir, "Himaru-v1.2.0.apk").apply { writeText("old") }
         val stalePart = File(updatesDir, "panda-update-1.part").apply { writeText("part") }
 
         val attemptedUrls = mutableListOf<String>()
@@ -80,7 +80,7 @@ class MobileUpdaterTest {
                     }
                     else -> UpdateStreamResponse(
                         statusCode = 200,
-                        finalUrl = "https://objects.githubusercontent.com/release/Panda-Android-1.2.2.apk",
+                        finalUrl = "https://objects.githubusercontent.com/release/Himaru-v1.2.2.apk",
                         contentLength = payload.size.toLong(),
                         stream = ByteArrayInputStream(payload),
                         closer = {},
@@ -115,8 +115,8 @@ class MobileUpdaterTest {
         val payload = "verified-cached-apk-bytes".toByteArray(StandardCharsets.UTF_8)
         val sha = MobileUpdater.sha256Hex(payload)
         val asset = UpdateAsset(
-            name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            name = "Himaru-v1.2.2.apk",
+            url = "https://github.com/lxl626/Himaru-/releases/download/v1.2.2/Himaru-v1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
@@ -178,7 +178,7 @@ class MobileUpdaterTest {
             // Install before download returns 409 Conflict
             assertEquals(409, request(server.origin, "POST", "/__panda/update/install", "test-update-token").first)
 
-            val body = """{"name":"Panda-Android-1.2.2.apk","url":"https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk","size":${payload.size},"sha256":"$sha"}"""
+            val body = """{"name":"Himaru-v1.2.2.apk","url":"https://github.com/lxl626/Himaru-/releases/download/v1.2.2/Himaru-v1.2.2.apk","size":${payload.size},"sha256":"$sha"}"""
             val (dlCode, _) = request(server.origin, "POST", "/__panda/update/download", "test-update-token", body)
             assertEquals(200, dlCode)
 
@@ -193,7 +193,7 @@ class MobileUpdaterTest {
             assertEquals(200, installCode)
             assertTrue(installBody.contains("\"status\":\"launched\""))
             assertNotNull(installedApk)
-            assertEquals("Panda-Android-1.2.2.apk", installedApk!!.name)
+            assertEquals("Himaru-v1.2.2.apk", installedApk!!.name)
         } finally {
             server.stop()
         }
