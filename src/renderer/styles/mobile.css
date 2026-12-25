@@ -3430,11 +3430,11 @@
   }
 
   .app[data-mobile] .player:not([data-mini]) .player__video {
-    touch-action: pan-y;
+    touch-action: none;
   }
 
   .app[data-mobile] .player[data-mini] .player__video {
-    touch-action: manipulation;
+    touch-action: none;
   }
 
   .app[data-mobile] .player__gesture {

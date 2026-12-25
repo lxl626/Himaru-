@@ -6,6 +6,7 @@ export const iconNames = [
   'arrow-up',
   'bell',
   'bookmark',
+  'brightness',
   'calendar',
   'cast',
   'check',

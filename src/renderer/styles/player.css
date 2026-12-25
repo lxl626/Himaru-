@@ -649,9 +649,8 @@
     left: var(--p, 0%);
     width: 14px;
     height: 14px;
-    background: var(--paper-50);
-    border-radius: var(--r-full);
-    box-shadow: var(--sh-1);
+    background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='%23ffb3c6'%3E%3Cellipse%20cx='12'%20cy='7.1'%20rx='3.25'%20ry='4.5'/%3E%3Cellipse%20cx='12'%20cy='7.1'%20rx='3.25'%20ry='4.5'%20transform='rotate%2872%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='7.1'%20rx='3.25'%20ry='4.5'%20transform='rotate%28144%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='7.1'%20rx='3.25'%20ry='4.5'%20transform='rotate%28216%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='7.1'%20rx='3.25'%20ry='4.5'%20transform='rotate%28288%2012%2012%29'/%3E%3C/g%3E%3Cg%20fill='%23ffc9d6'%20opacity='0.85'%3E%3Cellipse%20cx='12'%20cy='8.4'%20rx='1.5'%20ry='2.4'/%3E%3Cellipse%20cx='12'%20cy='8.4'%20rx='1.5'%20ry='2.4'%20transform='rotate%2872%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='8.4'%20rx='1.5'%20ry='2.4'%20transform='rotate%28144%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='8.4'%20rx='1.5'%20ry='2.4'%20transform='rotate%28216%2012%2012%29'/%3E%3Cellipse%20cx='12'%20cy='8.4'%20rx='1.5'%20ry='2.4'%20transform='rotate%28288%2012%2012%29'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='2.15'%20fill='%23ffd76a'/%3E%3Cg%20stroke='%23eda23a'%20stroke-width='0.7'%20stroke-linecap='round'%3E%3Cline%20x1='12'%20y1='12'%20x2='12'%20y2='9.3'/%3E%3Cline%20x1='12'%20y1='12'%20x2='14.5'%20y2='10.8'/%3E%3Cline%20x1='12'%20y1='12'%20x2='13.6'%20y2='14.2'/%3E%3Cline%20x1='12'%20y1='12'%20x2='10.4'%20y2='14.2'/%3E%3Cline%20x1='12'%20y1='12'%20x2='9.5'%20y2='10.8'/%3E%3C/g%3E%3Cg%20fill='%23e0821a'%3E%3Ccircle%20cx='12'%20cy='9.1'%20r='0.55'/%3E%3Ccircle%20cx='14.6'%20cy='10.7'%20r='0.55'/%3E%3Ccircle%20cx='13.7'%20cy='14.3'%20r='0.55'/%3E%3Ccircle%20cx='10.3'%20cy='14.3'%20r='0.55'/%3E%3Ccircle%20cx='9.4'%20cy='10.7'%20r='0.55'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
     translate: -50% 0;
     scale: 0;
     transition: scale var(--dur-1) var(--ease-out);
@@ -873,6 +872,44 @@
   .player__panel .eps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--sp-2);
+  }
+
+  /* ── 亮度模拟遮罩：左侧上下滑调暗/调亮时盖在画面上 ── */
+  .player__dimmer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #000;
+    transition: opacity 120ms linear;
+  }
+
+  /* ── 锁屏后的解锁气泡：点按画面唤出，点它解锁 ── */
+  .player__unlock {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+    padding: var(--sp-3) var(--sp-5);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-medium);
+    color: var(--c-text);
+    background: var(--c-glass-strong);
+    border-radius: var(--r-full);
+    backdrop-filter: var(--blur-glass);
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% -50%;
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      visibility 0s linear var(--dur-2);
+  }
+
+  .player__unlock[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
 
   /* ── 鼠标静止：控件淡出、光标隐藏 ── */

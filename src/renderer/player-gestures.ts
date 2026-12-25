@@ -29,6 +29,10 @@ type Contact = {
   boostIndex?: number
   boostBaseIndex?: number
   boostAnchorY?: number
+  /** 纵向滑动的调节目标：左半屏亮度、右半屏音量 */
+  level?: 'volume' | 'brightness'
+  levelAnchorY?: number
+  levelDelta?: number
 }
 
 type Options = {
@@ -41,9 +45,12 @@ type Options = {
   onSeek(position: number): void
   /** 双击屏幕两侧 ±10s；未提供时退回播放/暂停 */
   onDoubleSeek?(delta: number): void
+  /** 纵向滑动连续调节：delta 为相对手势起点的屏高比例（上滑为正） */
+  onLevel?(mode: 'volume' | 'brightness', delta: number): void
+  onLevelEnd?(): void
 }
 
-export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onToggle, onSeek, onDoubleSeek }: Options) {
+export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onToggle, onSeek, onDoubleSeek, onLevel, onLevelEnd }: Options) {
   const contact = useRef<Contact>(undefined)
   const lastTap = useRef<{ time: number; x: number; y: number; timer?: ReturnType<typeof setTimeout> }>(undefined)
   const [boostPhase, setBoostPhase] = useState<'idle' | 'hint' | 'sustained'>('idle')
@@ -67,6 +74,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
       setBoostPhase('idle')
     }
     if (current.target !== undefined) setPreview(undefined)
+    if (current.level !== undefined) onLevelEnd?.()
   }
 
   useEffect(() => {
@@ -118,6 +126,8 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
       current.boostBaseIndex = BOOST_START_INDEX
       current.boostIndex = BOOST_START_INDEX
       current.boostAnchorY = current.y
+      // Capture once boosting so the vertical speed swipe is delivered to the video instead of scrolling the page.
+      if (!current.captured) { current.captured = true; try { element.setPointerCapture(current.pointer) } catch { /* ignore */ } }
       element.playbackRate = SPEEDS[BOOST_START_INDEX]
       setBoostSpeed(SPEEDS[BOOST_START_INDEX])
       setBoostPhase('sustained')
@@ -144,12 +154,28 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     }
     const dx = current.rotated ? y - current.y : x - current.x
     const dy = current.rotated ? current.x - x : y - current.y
+    if (current.level !== undefined && current.levelAnchorY !== undefined) {
+      const delta = (current.levelAnchorY - y) / bounds.height
+      if (delta === current.levelDelta) return
+      current.levelDelta = delta
+      onLevel?.(current.level, delta)
+      return
+    }
     if (current.target === undefined) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < MOVE_THRESHOLD) return
-      if (Math.abs(dx) < Math.abs(dy) * 1.4 || !Number.isFinite(element.duration) || element.duration <= 0) return cancel()
-      if (!current.captured) { current.captured = true; try { element.setPointerCapture(event.pointerId) } catch { /* ignore */ } }
-      clearTimeout(current.hold)
-      clearTap()
+      if (!current.rotated && Math.abs(dy) >= Math.abs(dx) * 1.4) {
+        current.level = current.x < bounds.left + bounds.width / 2 ? 'brightness' : 'volume'
+        current.levelAnchorY = current.y
+        if (!current.captured) { current.captured = true; try { element.setPointerCapture(event.pointerId) } catch { /* ignore */ } }
+        clearTimeout(current.hold)
+        clearTap()
+        return
+      } else if (Math.abs(dx) < Math.abs(dy) * 1.4 || !Number.isFinite(element.duration) || element.duration <= 0) return cancel()
+      else {
+        if (!current.captured) { current.captured = true; try { element.setPointerCapture(event.pointerId) } catch { /* ignore */ } }
+        clearTimeout(current.hold)
+        clearTap()
+      }
     }
     // A full swipe covers at most two minutes, and never more than the clip itself.
     const width = current.rotated ? bounds.height : bounds.width
@@ -165,7 +191,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     if (!current || current.pointer !== event.pointerId) return
     const previous = lastTap.current
     cancel()
-    if (!enabled || current.restoreRate !== undefined) return
+    if (!enabled || current.restoreRate !== undefined || current.level !== undefined) return
     if (current.target !== undefined) {
       if (current.target !== current.start) onSeek(current.target)
       return

@@ -897,6 +897,20 @@
     to { opacity: 1; transform: none; }
   }
 
+  /* 竖屏全屏：底部控制区浮成磨砂玻璃岛（横屏安全区在下方 media 块里覆盖 padding） */
+  .app[data-mobile] .mobile-watch[data-fullscreen-view] .player__bottom {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    padding: 4px 12px 10px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 22px;
+    background: rgb(32 22 16 / 0.3);
+    box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.45);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+
   /* ── 横屏全屏安全区与选集侧边抽屉 ── */
   @media (orientation: landscape) {
     .app[data-mobile] .mobile-watch[data-fullscreen-view] .player__top {
@@ -1800,3 +1814,39 @@
   font-weight: 600;
 }
 .watch-head__schedule svg { flex: none; }
+
+/* 樱桃花播放头：围绕中心放大一点点更醒目（缩放不改变与进度轨的对齐）。 */
+.app[data-mobile] .player .seek__thumb {
+  scale: 1.45 !important;
+}
+
+/* ── 播放器重设计（手机）：进度条辉光 / 紧凑时间 / 解锁气泡 ── */
+
+/* 进度条：已播放段加樱桃花色调的柔光，轨道略加粗 */
+.app[data-mobile] .player .seek__track {
+  height: 5px;
+}
+
+.app[data-mobile] .player .seek__played {
+  box-shadow: 0 0 10px rgb(255 179 198 / 0.55);
+}
+
+/* 时间字号收紧，给右侧控件腾位置 */
+.app[data-mobile] .player__time {
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+/* 锁屏解锁气泡：磨砂底 + 暖色强调 */
+.app[data-mobile] .player__unlock {
+  gap: 8px;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(18 10 5 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.app[data-mobile] .player__unlock .icon {
+  color: var(--hm-orange, #ffb3c6);
+}

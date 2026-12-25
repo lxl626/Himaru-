@@ -289,6 +289,9 @@ function PlayerMedia({
   const [speed, setSpeed] = useState<Speed>(activeSpeed.current)
   const [volume, setVolumeState] = useState(state.settings.volume)
   const [muted, setMuted] = useState(state.settings.muted)
+  const [brightness, setBrightness] = useState(1)
+  /** 纵向手势开始时锁定的基准值，滑动期间在此基础上叠加 */
+  const levelBase = useRef<{ volume: number; brightness: number } | null>(null)
   const [request, setRequest] = useState<{
     revision: number
     retry: boolean
@@ -330,6 +333,7 @@ function PlayerMedia({
     return () => { active = false }
   }, [])
   useEffect(() => { setResolveTries(0); setPendingLine(undefined) }, [item.id, episode])
+  useEffect(() => { setLocked(false); setUnlockHint(false) }, [episode])
   useEffect(() => { if (playback.data) setResolveTries(0) }, [playback.data])
   useEffect(() => {
     if (!resolvingAgain || retryingRequest) return
@@ -355,6 +359,9 @@ function PlayerMedia({
   const [fullscreen, setFullscreen] = useState(false)
   const fullscreenView = useFullscreenLayout(fullscreen, fullscreenLayout)
   const [idle, setIdle] = useState(false)
+  const [locked, setLocked] = useState(false)
+  const [unlockHint, setUnlockHint] = useState(false)
+  const unlockHintTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [osd, setOsd] = useState<{ name: IconName; text: string } | null>(null)
   const [levels, setLevels] = useState<{ quality: Quality; index: number; bitrate: number }[]>([])
   const [actualQuality, setActualQuality] = useState<Quality | undefined>()
@@ -366,7 +373,7 @@ function PlayerMedia({
   const error = resolvingAgain || bridgingActiveLine || (manualFailed && sourceHealthy.current) ? null : switchError ?? playback.error
   const busy = (!bridgingActiveLine && playback.loading) || waiting || (resolvingAgain && !bridgingActiveLine)
   const reconnecting = request.retry && !request.userRetry && handoffPending.current
-  const hideControls = idle && !error && (!busy || reconnecting) && !casting
+  const hideControls = (idle || locked) && !error && (!busy || reconnecting) && !casting
   const latest = useRef({ item, episode, settings: state.settings, panelOpen, danmuOpen, dragPosition, error, cancelled, volume, muted, hasAlternative, fullscreen, casting })
   latest.current = { item, episode, settings: state.settings, panelOpen, danmuOpen, dragPosition, error, cancelled, volume, muted, hasAlternative, fullscreen, casting }
   const [danmuLocal, setDanmuLocal] = useState<LocalDanmuSettings>(() => localDanmuFrom(state.settings))
@@ -1459,7 +1466,7 @@ function PlayerMedia({
     setIdle(true)
   }
   const gestures = usePlayerGestures({
-    video, idle: hideControls, enabled: activeFullscreenGestures && ready && !casting && !danmuOpen && !panelOpen && !error,
+    video, idle: hideControls, enabled: activeFullscreenGestures && ready && !casting && !danmuOpen && !panelOpen && !error && !locked,
     onToggle: play, onSeek: seekTo, onReveal: wake, onHide: hide,
     onDoubleSeek: delta => {
       const duration = video.current?.duration ?? 0
@@ -1468,6 +1475,16 @@ function PlayerMedia({
       seekTo(target)
       showOsd(delta > 0 ? 'forward' : 'rewind', fmt(t.player.seconds, { n: DOUBLE_SEEK_SECONDS }))
     },
+    onLevel: (mode, delta) => {
+      if (!levelBase.current) levelBase.current = { volume: level, brightness }
+      if (mode === 'volume') setVolume(clamp(levelBase.current.volume + delta), true)
+      else {
+        const next = clamp(levelBase.current.brightness + delta, 0.3, 1)
+        setBrightness(next)
+        showOsd('brightness', Math.round(next * 100) + '%')
+      }
+    },
+    onLevelEnd: () => { levelBase.current = null },
   })
   useEffect(() => {
     if (!mobileFullscreen) return
@@ -1488,6 +1505,12 @@ function PlayerMedia({
     // the same video element, now inline. Only accept a tap begun inline.
     const inlineTap = inlinePress.current || event.detail === 0
     inlinePress.current = false
+    if (locked) {
+      setUnlockHint(true)
+      clearTimeout(unlockHintTimer.current)
+      unlockHintTimer.current = setTimeout(() => setUnlockHint(false), 2500)
+      return
+    }
     if (danmuOpen) setDanmuOpen(false)
     else if (!mobile) play()
     else if ((legacyTouch || (inlineTap && mini)) && !casting && !busy && !error) {
@@ -1609,7 +1632,7 @@ function PlayerMedia({
   }
   return <Dialog.Root open={!legacyPicker && panelOpen} onOpenChange={legacyPicker ? undefined : setPanelOpen}><Shell className="player" ref={root} data-embedded={dataAttr(embedded)} data-mini={dataAttr(mini)} data-paused={dataAttr(paused)} data-waiting={dataAttr(busy && !error)} data-error={dataAttr(error)} data-casting={dataAttr(casting)} data-idle={dataAttr(hideControls)}
     data-up-next={dataAttr(mini && upNext !== null && !panelOpen)}
-    data-choosing-episode={dataAttr(mobile && panelOpen)} data-gesturing={dataAttr(mobile && (gestures.boosting || gestures.preview || dragPosition !== null))}
+    data-choosing-episode={dataAttr(mobile && panelOpen)} data-gesturing={dataAttr(mobile && (gestures.boosting || gestures.preview || dragPosition !== null))} data-locked={dataAttr(locked)}
     onPointerDown={mobile ? undefined : wake} onFocus={wake} onKeyDown={wake}>
     <video className="player__video" ref={video} playsInline preload="auto" crossOrigin="anonymous" poster={embedded ? undefined : (item.backdrop ?? undefined)}
       onPointerDownCapture={() => { inlinePress.current = mini }}
@@ -1618,7 +1641,9 @@ function PlayerMedia({
     <img className="player__handoff" ref={handoff} alt="" aria-hidden="true" />
     {mobileError && <MediaImage className="player__error-art" src={item.backdrop ?? item.poster} />}
     {mobile && shade}
+    {mobile && <button type="button" className="player__unlock" data-open={dataAttr(locked && unlockHint)} onClick={() => { setLocked(false); setUnlockHint(false); clearTimeout(unlockHintTimer.current) }}><Icon name="lock" size="sm" />{extra.unlockScreen}</button>}
     <DanmuOverlay videoRef={video} comments={danmuData?.comments} enabled={danmuEnabled && !error && !casting} options={danmuOptions} mobile={mobile} mini={mini} avoidNotice={showingSourceNotice} />
+    {brightness < 1 && <div className="player__dimmer" aria-hidden="true" style={{ opacity: (1 - brightness) * 0.72 }} />}
     {!mobile && shade}
     {showingSourceNotice && <div className="player__source-notice" role="status" key={sourceNotice}>
       <div className="player__source-notice-track" onAnimationEnd={() => setSourceNotice(undefined)}>
@@ -1744,6 +1769,7 @@ function PlayerMedia({
         {!mini && qualityPicker}
         {!mini && linePicker}
         {!embedded && document.pictureInPictureEnabled && <IconButton name="pip" label={t.player.pip} onClick={() => void pip()} disabled={!ready} side="top" />}
+        {mobile && !mini && <IconButton name="lock" label={extra.lockScreen} side="top" onClick={() => { setLocked(true); setUnlockHint(true); clearTimeout(unlockHintTimer.current); unlockHintTimer.current = setTimeout(() => setUnlockHint(false), 2500) }} />}
         <IconButton className="player__fullscreen" name={showExitFullscreen ? 'fullscreen-exit' : 'fullscreen'}
           label={showExitFullscreen ? t.player.exitFullscreen : t.player.fullscreen} shortcut="F" onClick={toggleFullscreen} side="top" />
       </div></div>
