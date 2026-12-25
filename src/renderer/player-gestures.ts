@@ -23,6 +23,7 @@ type Contact = {
   hold?: ReturnType<typeof setTimeout>
   restoreRate?: number
   target?: number
+  captured?: boolean
 }
 
 type Options = {
@@ -54,6 +55,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     if (!current) return
     contact.current = undefined
     clearTimeout(current.hold)
+    if (current.captured) { try { current.element.releasePointerCapture(current.pointer) } catch { /* already released */ } }
     if (current.restoreRate !== undefined) {
       current.element.playbackRate = current.restoreRate
       setBoostPhase('idle')
@@ -100,7 +102,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
       x: event.clientX, y: event.clientY, start: element.currentTime, time: Date.now(),
     }
     contact.current = current
-    element.setPointerCapture(event.pointerId)
+    // Capture is deferred until a horizontal swipe is confirmed so vertical page scroll still works inline.
     if (element.paused || element.playbackRate >= HOLD_RATE) return
     current.hold = setTimeout(() => {
       if (element.paused || element.ended || element.seeking || element.readyState < 2) return
@@ -125,6 +127,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     if (current.target === undefined) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < MOVE_THRESHOLD) return
       if (Math.abs(dx) < Math.abs(dy) * 1.4 || !Number.isFinite(element.duration) || element.duration <= 0) return cancel()
+      if (!current.captured) { current.captured = true; try { element.setPointerCapture(event.pointerId) } catch { /* ignore */ } }
       clearTimeout(current.hold)
       clearTap()
     }

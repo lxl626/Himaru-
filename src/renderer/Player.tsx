@@ -459,7 +459,7 @@ function PlayerMedia({
   const mobileWatch = embedded && mobile
   const mobileFullscreen = Boolean(mobileWatch && fullscreenView)
   const showExitFullscreen = fullscreen || mobileFullscreen
-  const activeFullscreenGestures = mobileFullscreen && fullscreen
+  const activeFullscreenGestures = mobile && (fullscreenView || embedded)
   const appleMobile = isAppleMobile(platform)
   const danmuOptions = useMemo(() => ({
     opacity: danmuOpacity,
@@ -1734,7 +1734,7 @@ function PlayerMedia({
           if (!media || !api) return
           if (media.format !== 'mp4') { notify(extra.downloadHlsUnsupported); return }
           void api.start({ url: media.url, title: item.title, episode })
-            .then(result => notify(result.error ?? extra.downloadQueued))
+            .then(result => notify(result.error ?? (result.duplicate ? extra.downloadDuplicate : extra.downloadQueued)))
             .catch(error => notify(errorText(error)))
         }} />}
         {!mini && item.episodes && (legacyPicker

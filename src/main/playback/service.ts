@@ -44,6 +44,8 @@ interface Candidate {
   metadataMissing?: boolean
   /** Set when the record is the whole serial: how many episodes of it are this work. */
   run?: number
+  /** 源返回的更新状态 / 排播周期文本，剧集页展示用。 */
+  remarks?: string
 }
 interface Cached<T> { value: T; expires: number }
 interface CatalogueResult { items: Candidate[]; catalogueError?: Error }
@@ -1111,6 +1113,7 @@ export class PlaybackService {
                 categoryFallback: match.requiresEpisodes,
                 weak: Boolean(match.weak) || isCustomSource(source) && !Number.parseInt(String(exact.vod_year ?? ''), 10),
                 metadataMissing: isCustomSource(source) && (!Number.parseInt(String(exact.vod_year ?? ''), 10) || !classifySourceType(exact.type_name ?? '')),
+                ...(typeof exact.vod_remarks === 'string' && exact.vod_remarks.trim() ? { remarks: exact.vod_remarks.trim() } : {}),
                 ...(range ? { run: range.last - range.first + 1 } : {}) })
             }
             if (found.length) break search

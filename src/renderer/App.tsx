@@ -11,6 +11,7 @@ import { errorText, UiProvider, useNotify, useRemote, UserProvider, useUser, use
 import { back, go, handleBack, onRouteLeave, searchPath, searchTerm, submitSearch, useBackHandler, useRoute } from './router'
 import { pageMemory, pageMemoryKey } from './page-memory'
 import { ChannelPage, DetailPage, DownloadsPage, FeaturesPage, HomePage, LibraryPage, LocalPlayPage, ChangelogPage, mediaTypes, PersonPage, MobileWatchPage, RecoveryPage, SearchPage } from './pages'
+import { UpdateDialog } from './UpdateDialog'
 import { isMobilePlatform, useDeviceLayout, type FormFactor } from './device'
 const Player = lazy(() => import('./Player'))
 
@@ -356,6 +357,25 @@ function AppContent() {
   const scrollKey = pageMemoryKey(route.path, route.query)
   const user = useUser()
   const notify = useNotify()
+  const [updateInfo, setUpdateInfo] = useState<{ version: string; body?: string; assetName?: string; size?: number; canDownload?: boolean } | null>(null)
+  const updateChecked = useRef(false)
+  const runUpdateCheck = useCallback(async (manual: boolean) => {
+    try {
+      const result = await window.panda.app.checkUpdate()
+      if (result.status === 'available') setUpdateInfo({ version: result.version, body: result.body, assetName: result.assetName, size: result.size, canDownload: result.canDownload })
+      else if (manual) notify(result.status === 'current' ? t.settings.upToDate : extra.updateUnpublished)
+    } catch (error) { if (manual) notify(errorText(error)) }
+  }, [notify])
+  useEffect(() => {
+    if (updateChecked.current) return
+    updateChecked.current = true
+    void runUpdateCheck(false)
+  }, [runUpdateCheck])
+  useEffect(() => {
+    const handler = () => { void runUpdateCheck(true) }
+    window.addEventListener('himaru:check-update', handler)
+    return () => window.removeEventListener('himaru:check-update', handler)
+  }, [runUpdateCheck])
   const [windowState, setWindowState] = useState<WindowState>({ maximized: false, fullscreen: false })
   const [scrolled, setScrolled] = useState(false)
   const [topbarHidden, setTopbarHidden] = useState(false)
@@ -490,6 +510,7 @@ function AppContent() {
     {fullStage ? page : <PageScroll pageKey={scrollKey} onScroll={handlePageScroll}>{page}</PageScroll>}
     {showBottomNav && <BottomNav path={route.path} />}
     {!mobile && platform !== 'darwin' && <WindowControls state={windowState} />}
+    {updateInfo && <UpdateDialog info={updateInfo} onClose={() => setUpdateInfo(null)} />}
   </div>
 }
 

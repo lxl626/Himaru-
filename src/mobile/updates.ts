@@ -2,15 +2,15 @@ import { extra } from '../copy.extra'
 import type { AppNotice, MobilePlatform, UpdateDownloadProgress, UpdateResult } from '../shared/api'
 import { getNativeConfigSync, nativeAction, proxyFetch, type NativeHostConfig, type ProxyFetchOptions, type ProxyFetchResult } from './native-bridge'
 
-export const RELEASES_PAGE = 'https://github.com/7788dev/PandaTv/releases/latest'
-const REPOSITORY = 'https://github.com/7788dev/PandaTv'
-const RELEASES_API = 'https://api.github.com/repos/7788dev/PandaTv/releases'
+export const RELEASES_PAGE = 'https://github.com/lxl626/Himaru-/releases/latest'
+const REPOSITORY = 'https://github.com/lxl626/Himaru-'
+const RELEASES_API = 'https://api.github.com/repos/lxl626/Himaru-/releases'
 const RELEASES_API_ORIGIN = 'https://api.github.com'
 const PAGE_SIZE = 30
 const MAX_PAGES = 5
 const RELEASE_TAG = /^[a-z0-9][a-z0-9._-]{0,127}$/i
-const ANDROID_APK = /^Panda-Android-(\d{1,6}\.\d{1,6}\.\d{1,6})\.apk$/
-const IOS_IPA = /^Panda-iOS-(\d{1,6}\.\d{1,6}\.\d{1,6})-unsigned\.ipa$/
+const ANDROID_APK = /^Himaru-v(\d{1,6}\.\d{1,6}\.\d{1,6})\.apk$/
+const IOS_IPA = /^Himaru-iOS-(\d{1,6}\.\d{1,6}\.\d{1,6})-unsigned\.ipa$/
 const ASSET_DIGEST = /^sha256:([0-9a-f]{64})$/
 const POLL_INTERVAL_MS = 150
 const MAX_DOWNLOAD_POLL_MS = 10 * 60 * 1000
@@ -29,6 +29,7 @@ interface GitHubRelease {
   draft?: boolean
   prerelease?: boolean
   html_url?: string
+  body?: string
   assets?: GitHubReleaseAsset[]
 }
 
@@ -39,6 +40,7 @@ export interface MobileUpdateAsset {
   size: number
   sha256?: string
   releaseUrl: string
+  body?: string
 }
 
 interface NativeUpdateStatus {
@@ -116,6 +118,7 @@ function selectHighestAsset(releases: readonly GitHubRelease[], platform: Mobile
         size: asset.size,
         sha256,
         releaseUrl: releasePageUrl(release, tag),
+        body: typeof release.body === 'string' ? release.body : undefined,
       }
     }
   }
@@ -181,7 +184,7 @@ export function createMobileUpdater(deps: MobileUpdaterDeps = {}): MobileUpdater
     if (compareVersions(latest.version, cfg.version) > 0) {
       pendingAsset = latest
       const canDownload = cfg.platform === 'android' ? Boolean(latest.sha256) : true
-      return { status: 'available', version: latest.version, canOpenReleases: true, canDownload }
+      return { status: 'available', version: latest.version, canOpenReleases: true, canDownload, body: latest.body, assetName: latest.name, size: latest.size }
     }
 
     pendingAsset = undefined

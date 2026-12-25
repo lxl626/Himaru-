@@ -20,7 +20,7 @@ export interface DanmuRequestInput {
   requestKey?: string
 }
 
-export type Availability = Pick<MediaItem, 'episodes' | 'episodeNumbers' | 'episodeTitles' | 'episodeKeys'>
+export type Availability = Pick<MediaItem, 'episodes' | 'episodeNumbers' | 'episodeTitles' | 'episodeKeys'> & { updateSchedule?: string }
 /** One of the people on a title's page. With an `id` their works can be listed; `photo` is absent when there is none. */
 export type Credit = Person & { id?: string; photo?: string }
 /**
@@ -42,7 +42,7 @@ export type StateAction =
   | { type: 'search:add'; query: string }
   | { type: 'search:clear' }
   | { type: 'settings'; patch: Partial<Settings> }
-export type UpdateResult = { status: 'current' | 'available'; version: string; canOpenReleases?: boolean; canDownload?: boolean } | { status: 'unpublished' }
+export type UpdateResult = { status: 'current' | 'available'; version: string; canOpenReleases?: boolean; canDownload?: boolean; body?: string; assetName?: string; size?: number } | { status: 'unpublished' }
 export type UpdateDownloadProgress = { transferred: number; total: number }
 export type AppNotice = { code: string; message: string }
 export type LibraryFailure = { id: string; code: string }
@@ -77,7 +77,7 @@ export interface MediaDownload {
 /** 离线下载（仅 Android 提供）。 */
 export interface DownloadsApi {
   list(): Promise<MediaDownload[]>
-  start(input: { url: string; title: string; episode: number }): Promise<{ id?: string; error?: string }>
+  start(input: { url: string; title: string; episode: number }): Promise<{ id?: string; error?: string; duplicate?: boolean; state?: string }>
   remove(id: string): Promise<void>
   fileUrl(id: string): string
 }

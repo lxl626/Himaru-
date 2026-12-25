@@ -1713,3 +1713,90 @@
     .app[data-mobile][data-form-factor='phone'] .grid--poster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 }
+
+/* 更新弹窗：发现新版本时展示更新内容，支持软件内下载与实时进度。 */
+.hm-update__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24 14 4 / 0.52);
+  backdrop-filter: blur(4px);
+}
+.hm-update {
+  width: min(430px, 100%);
+  max-height: min(78vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #fffdf9;
+  box-shadow: 0 24px 64px rgba(24 14 4 / 0.3);
+}
+.hm-update__head { display: flex; align-items: center; gap: 12px; }
+.hm-update__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--accent-soft, #fff1e6);
+  color: var(--accent, #ff7a1a);
+}
+.hm-update__titles { flex: 1; min-width: 0; }
+.hm-update__title { font-size: 16px; font-weight: 700; color: var(--text, #241a12); }
+.hm-update__size { margin-top: 2px; font-size: 12px; color: var(--muted, #8a7a6a); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-update__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(24 14 4 / 0.04);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text, #241a12);
+  white-space: pre-wrap;
+}
+.hm-update__body p { margin: 0; }
+.hm-update__progress {
+  position: relative;
+  height: 22px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: rgba(24 14 4 / 0.08);
+}
+.hm-update__progress-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent, #ff7a1a); transition: width 0.2s ease; }
+.hm-update__progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #241a12);
+}
+.hm-update__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hm-update__actions .btn { flex: 1; min-width: 110px; }
+
+/* 剧集排播周期（如「每周一0:00更新」），由播放源提供。 */
+.watch-head__schedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft, #fff1e6);
+  color: var(--accent-strong, #d95f00);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.watch-head__schedule svg { flex: none; }

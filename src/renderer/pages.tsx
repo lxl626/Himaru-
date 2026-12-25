@@ -629,6 +629,8 @@ export function MobileWatchPage({ id, initialEpisode, initialKey, startFullscree
             <FavoriteButton id={id} compact />
           </div>
           <MetaRow item={item} className="watch-head__meta" region max={4} completion />
+          {item.type !== 'movie' && availability.data?.updateSchedule
+            && <div className="watch-head__schedule"><Icon name="clock" size="sm" /><span>{availability.data.updateSchedule}</span></div>}
           <Synopsis text={item.synopsis ?? ''} mobileItem={item} />
         </section>
         {availability.loading && !availability.data && item.type !== 'movie'
@@ -883,90 +885,12 @@ export function SettingsBody() {
   const confirm = useConfirm()
   const notify = useNotify()
   const info = useRemote(() => window.panda.app.info(), [])
-  const [checking, setChecking] = useState(false)
-  const [downloading, setDownloading] = useState(false)
-  const [installing, setInstalling] = useState(false)
-  const [downloadPercent, setDownloadPercent] = useState<number>()
-  const [update, setUpdate] = useState<{ version?: string; message: string; showReleases?: boolean; canDownload?: boolean; downloaded?: boolean }>()
-  useEffect(() => window.panda.app.onUpdateProgress(({ transferred, total }) => {
-    setDownloadPercent(total > 0 ? Math.min(100, Math.floor((transferred / total) * 100)) : undefined)
-  }), [])
   const clear = async (what: 'history' | 'search') => {
     if (!await confirm({ title: what === 'history' ? t.me.clearHistoryTitle : t.settings.clearSearchesTitle, confirm: t.action.clear, danger: true })) return
     try { await dispatch({ type: what === 'history' ? 'history:clear' : 'search:clear' }); notify(t.toast.cleared) } catch (error) { notify(errorText(error)) }
   }
-  const check = async () => {
-    setChecking(true)
-    setUpdate(undefined)
-    setDownloadPercent(undefined)
-    try {
-      const result = await window.panda.app.checkUpdate()
-      if (result.status === 'available') {
-        setUpdate({ version: result.version, message: fmt(extra.updateAvailable, { v: result.version }), showReleases: result.canOpenReleases, canDownload: result.canDownload })
-      }
-      else setUpdate({ message: result.status === 'current' ? t.settings.upToDate : extra.updateUnpublished })
-    } catch (error) { setUpdate({ message: errorText(error) }) }
-    finally { setChecking(false) }
-  }
   const platform = info.data?.platform ?? window.panda?.app.platform ?? 'win32'
-  const isWindows = platform === 'win32'
-  const isAndroid = platform === 'android'
-  const isAppleMobile = platform === 'ios' || platform === 'ipados'
-  const installAndroid = async () => {
-    setInstalling(true)
-    try { await window.panda.app.installUpdate() }
-    catch (error) { notify(errorText(error)) }
-    finally { setInstalling(false) }
-  }
-  const installReady = async (version?: string) => {
-    const title = fmt(isWindows ? extra.updateReadyConfirm : extra.updateReadyOpenConfirm, { v: version ?? '' })
-    const confirmLabel = isWindows ? extra.updateInstallNow : extra.updateOpenPackage
-    if (!await confirm({ title, confirm: confirmLabel })) return
-    setInstalling(true)
-    try { await window.panda.app.installUpdate() }
-    catch (error) { setInstalling(false); notify(errorText(error)) }
-    finally { if (!isWindows) setInstalling(false) }
-  }
-  const download = async () => {
-    if (isAppleMobile) {
-      setDownloading(true)
-      try {
-        await window.panda.app.downloadUpdate()
-        notify(extra.updateIpaOpened)
-      } catch (error) { notify(errorText(error)) }
-      finally { setDownloading(false) }
-      return
-    }
-    if (isAndroid) {
-      if (update?.downloaded) { await installAndroid(); return }
-      setDownloading(true)
-      setDownloadPercent(0)
-      let ready = false
-      try {
-        ready = await window.panda.app.downloadUpdate()
-        if (ready) setUpdate(current => current ? { ...current, downloaded: true } : current)
-      } catch (error) { notify(errorText(error)) }
-      finally { setDownloading(false); setDownloadPercent(undefined) }
-      if (ready) await installAndroid()
-      return
-    }
-    if (update?.downloaded) { await installReady(update.version); return }
-    setDownloading(true)
-    setDownloadPercent(0)
-    let ready = false
-    try {
-      ready = await window.panda.app.downloadUpdate()
-      if (ready) setUpdate(current => current ? { ...current, downloaded: true } : current)
-    } catch (error) { notify(errorText(error)) }
-    finally { setDownloading(false); setDownloadPercent(undefined) }
-    if (ready) await installReady(update?.version)
-  }
-  const downloadLabel = isAppleMobile
-    ? extra.updateDownloadIpa
-    : downloading
-      ? (downloadPercent !== undefined && downloadPercent > 0 ? fmt(extra.updateDownloadingProgress, { percent: downloadPercent }) : extra.updateDownloading)
-      : update?.downloaded ? (isAndroid ? extra.updateInstallApk : (isWindows ? extra.updateInstallNow : extra.updateOpenPackage)) : extra.updateDownload
-  const mobile = isAndroid || isAppleMobile
+  const mobile = platform === 'android' || platform === 'ios' || platform === 'ipados'
   return <div className="settings__body">
     <PlaybackSettings mobile={mobile} />
     <section className="setgroup">
@@ -981,17 +905,10 @@ export function SettingsBody() {
       </div>
     </section>
     <section className="setgroup"><h2 className="setgroup__label">{mobile && <Icon name="info" size="sm" />}{t.settings.about}</h2>{mobile ? <HmAbout version={info.data?.version} /> : <div className="about"><img className="about__mark" src={logo} alt="" /><div><div className="about__name">{t.app.name}</div>{info.data && <div className="about__version">{fmt(t.app.version, { v: info.data.version })}</div>}</div></div>}
-      <div role="status">{update && <div className="setrow setrow--update">
-        <div className="setrow__info">
-          <span className="setrow__label">{update.message}</span>
-          {isAppleMobile && update.canDownload && <span className="setrow__hint">{extra.updateIpaHint}</span>}
-          {isAndroid && downloading && <div className="update-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={downloadPercent ?? 0}><span className="update-progress__fill" style={{ width: `${downloadPercent ?? 0}%` }} /></div>}
-        </div>
-        {(update.canDownload || update.showReleases) && <div className="setrow__side">
-          {update.canDownload && <button className="btn btn--primary btn--sm" disabled={downloading || installing} onClick={() => void download()}>{downloadLabel}</button>}
-          {update.showReleases && <button className="btn btn--sm" onClick={() => void window.panda.app.openReleases().catch(error => notify(errorText(error)))}>{extra.openReleases}</button>}
-        </div>}
-      </div>}</div>
+      <div className="setrow">
+        <span className="setrow__label">{extra.checkUpdate}</span>
+        <button type="button" className="btn btn--sm" onClick={() => window.dispatchEvent(new Event('himaru:check-update'))}>{extra.checkUpdate}</button>
+      </div>
       {Boolean(info.error) && <ErrorState error={info.error} retry={info.reload} />}
       <AboutNotices />
     </section>
@@ -1039,6 +956,15 @@ const FEATURE_GROUPS = [
 ]
 
 const CHANGELOG = [
+  {
+    version: '1.2.0', date: '2026-12-25', title: '播放与更新体验', items: [
+      '长按倍速、滑动快进、双击快进在竖屏内嵌播放同样可用',
+      '剧集离线下载去重：已缓存的剧集不再重复下载，直接离线播放',
+      '下载提示：加入队列、已缓存、下载完成均有提示',
+      '检查更新：发现新版本时弹窗展示更新内容，支持软件内下载并显示实时进度',
+      '剧集排播周期显示（由播放源提供，如「每周一0:00更新」）',
+    ],
+  },
   {
     version: '1.1.0', date: '2026-12-23', title: '便捷与信息', items: [
       '画质 / 倍速 / 线路选择器更醒目（胶囊按钮 + 底部抽屉选项高亮）',
@@ -1094,6 +1020,17 @@ export function DownloadsPage() {
     const timer = setInterval(() => void load(), 1000)
     return () => clearInterval(timer)
   }, [items, load])
+  const prevStates = useRef<Record<string, string>>({})
+  useEffect(() => {
+    items.forEach(item => {
+      if (prevStates.current[item.id] === 'running' && item.state === 'done') {
+        notify(`${extra.downloadDone}：${item.title}${item.episode > 0 ? ` 第 ${item.episode} 集` : ''}`)
+      }
+    })
+    const next: Record<string, string> = {}
+    items.forEach(item => { next[item.id] = item.state })
+    prevStates.current = next
+  }, [items, notify])
   const remove = async (id: string) => {
     if (!api) return
     try { await api.remove(id); await load() } catch (problem) { notify(errorText(problem)) }

@@ -31,6 +31,9 @@ export interface RawVod {
   vod_area?: string
   vod_play_from?: string
   vod_play_url?: string
+  /** 源提供的更新状态 / 排播周期文本（如「更新至12集」「每周一0:00更新」）。 */
+  vod_remarks?: string
+  vod_content?: string
 }
 
 export interface Episode {

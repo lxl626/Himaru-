@@ -712,6 +712,10 @@ export class MobilePlaybackService {
     const ref = referenceCatalogue(candidates)
     if (!ref) return {}
     const info = numbering(ref)
+    // 只在源文本看起来是排播周期（每周 / 周几 / 几点更新）时展示，避免与「更新至X集」状态重复。
+    const rawRemarks = ref.remarks?.trim() || undefined
+    const schedule = rawRemarks && /每周|星期|周[一二三四五六日天]|更新周期|\d{1,2}\s*[:：点]/.test(rawRemarks) ? rawRemarks : undefined
+    const schedulePart = schedule ? { updateSchedule: schedule } : {}
     if (numberedLine(ref)) {
       const numbers = episodeCatalogueNumbers(candidates, totalEpisodes, Boolean(complete))
       const count = Math.max(0, ...numbers)
@@ -719,12 +723,14 @@ export class MobilePlaybackService {
       return {
         episodes: count,
         ...(numbers.length < count ? { episodeNumbers: numbers } : {}),
+        ...schedulePart,
       }
     }
     return {
       episodes: ref.episodes.length,
       ...(hasDistinctTitles(ref) ? { episodeTitles: ref.episodes.map(e => e.title) } : {}),
       episodeKeys: positionalKeys(ref),
+      ...schedulePart,
     }
   }
 

@@ -107,6 +107,17 @@ class MediaDownloads(private val context: Context) {
         if (url.contains(".m3u8", ignoreCase = true)) {
             return JsonObject().apply { addProperty("error", "HLS 流暂不支持离线下载") }
         }
+        // 去重：同一地址 + 剧集已完成或正在下载时不再重复下载，直接返回既有任务。
+        val existing = entries.values.firstOrNull {
+            it.url == url && it.title == title && it.episode == episode && (it.state == "done" || it.state == "running")
+        }
+        if (existing != null) {
+            return JsonObject().apply {
+                addProperty("id", existing.id)
+                addProperty("duplicate", true)
+                addProperty("state", existing.state)
+            }
+        }
         val id = UUID.randomUUID().toString().replace("-", "")
         val entry = Entry(id, title, episode, url)
         entries[id] = entry
