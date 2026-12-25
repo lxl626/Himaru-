@@ -3,11 +3,13 @@ import { SPEEDS } from '../contract/constants'
 import { isPlayerRotated } from './player-coordinates'
 
 const HOLD_MS = 400
-const BOOST_HINT_MS = 500
 const MOVE_THRESHOLD = 12
 const DOUBLE_TAP_MS = 280
-const HOLD_RATE = SPEEDS[SPEEDS.length - 1]
 const DOUBLE_SEEK_SECONDS = 10
+const BOOST_START = 2
+const BOOST_START_INDEX = Math.max(0, SPEEDS.findIndex(s => s === BOOST_START))
+const MAX_RATE = SPEEDS[SPEEDS.length - 1]
+const SPEED_STEP_PX = 32
 export { DOUBLE_SEEK_SECONDS }
 
 type Contact = {
@@ -24,6 +26,9 @@ type Contact = {
   restoreRate?: number
   target?: number
   captured?: boolean
+  boostIndex?: number
+  boostBaseIndex?: number
+  boostAnchorY?: number
 }
 
 type Options = {
@@ -43,6 +48,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
   const lastTap = useRef<{ time: number; x: number; y: number; timer?: ReturnType<typeof setTimeout> }>(undefined)
   const [boostPhase, setBoostPhase] = useState<'idle' | 'hint' | 'sustained'>('idle')
   const [preview, setPreview] = useState<{ position: number; delta: number }>()
+  const [boostSpeed, setBoostSpeed] = useState<number>(SPEEDS[BOOST_START_INDEX])
 
   const clearTap = () => {
     clearTimeout(lastTap.current?.timer)
@@ -103,15 +109,18 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     }
     contact.current = current
     // Capture is deferred until a horizontal swipe is confirmed so vertical page scroll still works inline.
-    if (element.paused || element.playbackRate >= HOLD_RATE) return
+    if (element.paused || element.playbackRate >= MAX_RATE) return
     current.hold = setTimeout(() => {
       if (element.paused || element.ended || element.seeking || element.readyState < 2) return
       clearTap()
       // Only override the live element. Saved speed and adaptive speed stay independent.
       current.restoreRate = element.playbackRate
-      element.playbackRate = HOLD_RATE
-      setBoostPhase('hint')
-      current.hold = setTimeout(() => setBoostPhase('sustained'), BOOST_HINT_MS)
+      current.boostBaseIndex = BOOST_START_INDEX
+      current.boostIndex = BOOST_START_INDEX
+      current.boostAnchorY = current.y
+      element.playbackRate = SPEEDS[BOOST_START_INDEX]
+      setBoostSpeed(SPEEDS[BOOST_START_INDEX])
+      setBoostPhase('sustained')
     }, HOLD_MS)
   }
 
@@ -121,7 +130,18 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
     const { bounds, element } = current
     const { clientX: x, clientY: y } = event
     if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) return cancel()
-    if (current.restoreRate !== undefined) return
+    if (current.restoreRate !== undefined) {
+      // Boost active: vertical swipe adjusts speed (up = faster, down = slower).
+      const dy = current.boostAnchorY - y
+      const steps = Math.round(dy / SPEED_STEP_PX)
+      const next = Math.max(0, Math.min(SPEEDS.length - 1, current.boostBaseIndex + steps))
+      if (next !== current.boostIndex) {
+        current.boostIndex = next
+        element.playbackRate = SPEEDS[next]
+        setBoostSpeed(SPEEDS[next])
+      }
+      return
+    }
     const dx = current.rotated ? y - current.y : x - current.x
     const dy = current.rotated ? current.x - x : y - current.y
     if (current.target === undefined) {
@@ -172,7 +192,7 @@ export function usePlayerGestures({ video, enabled, idle, onReveal, onHide, onTo
 
   return {
     boosting: boostPhase !== 'idle', showBoostHint: boostPhase === 'hint',
-    preview, holdRate: HOLD_RATE,
+    preview, holdRate: MAX_RATE, boostSpeed,
     handlers: {
       onPointerDown, onPointerMove, onPointerUp, onPointerCancel: cancel,
       onLostPointerCapture: () => { if (contact.current) cancel() },

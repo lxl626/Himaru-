@@ -935,10 +935,18 @@ const FEATURE_GROUPS = [
     title: '播放增强', desc: '在设置里调整', items: [
       { icon: 'subtitles' as const, label: '多源弹幕', text: '腾讯 / 爱奇艺 / 优酷 / 芒果 / B站 弹幕聚合，颜色字号可调' },
       { icon: 'refresh' as const, label: '多线路换源', text: '播放失败自动换线，可手动选线路与清晰度' },
-      { icon: 'speed' as const, label: '倍速与快进', text: '0.5x–3x 倍速，长按临时加速，双击两侧快退/快进 10 秒' },
+      { icon: 'speed' as const, label: '倍速与快进', text: '0.75x–3x 倍速，长按加速、上下滑动调速，双击两侧快进/快退 10 秒' },
       { icon: 'forward' as const, label: '跳过片头片尾', text: '自动跳过开场，播完自动下一集' },
       { icon: 'cast' as const, label: '投屏到电视', text: 'DLNA 投屏，手机当遥控器' },
       { icon: 'folder' as const, label: 'TVBox 路线', text: '导入单仓 / 多仓配置，接入自定义片源与网盘' },
+    ],
+  },
+  {
+    title: '网络加速', desc: '看得更快更稳', items: [
+      { icon: 'forward' as const, label: '下一集预取秒播', text: '上一集临近结尾自动预解析下一集线路，续播无需等待' },
+      { icon: 'refresh' as const, label: '多线路智能换源', text: '播放失败或卡顿时自动切换线路，按源健康度优先选最快的' },
+      { icon: 'speed' as const, label: '本地代理转发', text: '播放与下载经本地代理中转，绕开直连波动更稳定' },
+      { icon: 'download' as const, label: '数据与图片缓存', text: '元数据缓存 + 海报懒加载，二次浏览与滚动更快' },
     ],
   },
   {
@@ -956,6 +964,12 @@ const FEATURE_GROUPS = [
 ]
 
 const CHANGELOG = [
+  {
+    version: '1.2.1', date: '2026-12-25', title: '播放调速与网络板块', items: [
+      '长按加速后上下滑动可调倍速（0.75x–3x，新增 3x 档），松手恢复正常倍速',
+      '功能页新增「网络加速」板块：预取秒播 / 智能换源 / 本地代理 / 数据图片缓存',
+    ],
+  },
   {
     version: '1.2.0', date: '2026-12-25', title: '播放与更新体验', items: [
       '长按倍速、滑动快进、双击快进在竖屏内嵌播放同样可用',
