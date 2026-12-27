@@ -2,7 +2,8 @@ import { extra } from '../copy.extra'
 import { configRow, routeUrl, validatePublicPort } from './custom-route-address'
 import type { SourceRules } from './playback-rules'
 
-export const SOURCE_RULES_BASE = 'https://cdn.jsdelivr.net/gh/7788dev/PandaTv@master/resources/'
+// Himaru 自己的源清单仓库：资源站更新无需发新 APK；拉取失败时回退到内置清单。
+export const SOURCE_RULES_BASE = 'https://cdn.jsdelivr.net/gh/lxl626/Himaru-@main/resources/'
 export const SOURCE_RULES_URL = SOURCE_RULES_BASE + 'play-sources.json'
 export const SOURCE_RULES_CACHE = 'default-sources-v1'
 export const SOURCE_RULES_MAX_BYTES = 512 * 1024
