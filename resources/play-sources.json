@@ -1,12 +1,12 @@
 {
-  "version": 9,
+  "version": 10,
   "verifiedAt": "2026-12-27",
   "maxDropRatio": 0.15,
   "foreignBlockMaxSeconds": 60,
   "sources": [
-    { "key": "lzi", "name": "量子资源", "api": "https://cj.lzcaiji.com/api.php/provide/vod/", "enabled": true, "priority": 95, "adPaths": [], "fingerprints": [] },
+    { "key": "lzi", "name": "量子资源", "api": "https://cj.lziapi.com/api.php/provide/vod/", "enabled": true, "priority": 95, "adPaths": [], "fingerprints": [] },
     { "key": "modu", "name": "魔都资源", "api": "https://www.mdzyapi.com/api.php/provide/vod/", "enabled": true, "priority": 92, "adPaths": [], "fingerprints": [] },
-    { "key": "ffzy", "name": "非凡资源", "api": "https://api.ffzyapi.com/api.php/provide/vod/", "enabled": true, "priority": 90, "adPaths": [], "fingerprints": [[4.866667, 3.333333, 5.6, 2.866667, 2.966667], [6.033333, 3.333333, 5.766667, 2.233333]] },
+    { "key": "ffzy", "name": "非凡资源", "api": "http://cj.ffzyapi.com/api.php/provide/vod/", "enabled": true, "priority": 90, "adPaths": [], "fingerprints": [[4.866667, 3.333333, 5.6, 2.866667, 2.966667], [6.033333, 3.333333, 5.766667, 2.233333]] },
     { "key": "ukzy", "name": "U酷资源", "api": "https://api.ukuapi88.com/api.php/provide/vod/", "enabled": true, "priority": 88, "adPaths": [], "fingerprints": [] },
     { "key": "hongniu", "name": "红牛资源", "api": "https://www.hongniuzy2.com/api.php/provide/vod/", "enabled": true, "priority": 85, "adPaths": [], "fingerprints": [], "excludedRecordIds": ["71759"] },
     { "key": "ikun", "name": "爱坤资源", "api": "https://ikunzyapi.com/api.php/provide/vod/", "enabled": true, "priority": 82, "adPaths": [], "fingerprints": [] },
@@ -28,6 +28,8 @@
     { "key": "suoni", "name": "索尼资源", "api": "https://suoniapi.com/api.php/provide/vod/", "enabled": true, "priority": 40, "adPaths": [], "fingerprints": [] },
     { "key": "kczy", "name": "快车资源", "api": "https://caiji.kczyapi.com/api.php/provide/vod/", "enabled": true, "priority": 38, "adPaths": [], "fingerprints": [] },
     { "key": "xinlang", "name": "新浪资源", "api": "https://api.xinlangapi.me/xinlangapi.php/provide/vod/", "enabled": true, "priority": 36, "adPaths": [], "fingerprints": [] },
-    { "key": "ckzy", "name": "CK资源", "api": "https://ckzy.me/api.php/provide/vod/", "enabled": true, "priority": 34, "adPaths": [], "fingerprints": [] }
+    { "key": "ckzy", "name": "CK资源", "api": "https://ckzy.me/api.php/provide/vod/", "enabled": true, "priority": 34, "adPaths": [], "fingerprints": [] },
+    { "key": "kuaifan", "name": "快帆资源", "api": "https://api.kuaifan.tv/api.php/provide/vod/", "enabled": true, "priority": 32, "adPaths": [], "fingerprints": [] },
+    { "key": "haiwaikan", "name": "海外看资源", "api": "https://haiwaikan.com/api.php/provide/vod/", "enabled": true, "priority": 30, "adPaths": [], "fingerprints": [] }
   ]
 }
